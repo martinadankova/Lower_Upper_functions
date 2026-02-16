@@ -108,7 +108,7 @@ def f_A_upT(x,F_A_up,params):
 # Define the inverse downward transformation function
 def f_A_downB(x,F_A_down,centers,a,b):
     values = [bell_function(x, a, b, c) * F_A for c, F_A in zip(centers, F_A_down)]
-    return max(values)
+    return max(values) 
 # Define the inverse upward transformation function
 def f_A_upB(x,F_A_up,centers,a,b):
     ratios = [F_A / bell_function(x, a, b, c) if bell_function(x, a, b, c) > 0 else np.inf 
@@ -193,3 +193,89 @@ def plot_bell_fuzzy_sets(x_values, centers, a, b):
     plt.tight_layout()
     plt.savefig("Bell.pdf", format='pdf')
     plt.show()
+
+######################################
+# Fuzzy Logical Operations
+######################################
+
+# Basic Fuzzy Operations
+def fuzzy_not(membership):
+    """Fuzzy NOT (complement) operation: NOT(A) = 1 - A"""
+    return 1 - membership
+
+def fuzzy_and_min(membership_a, membership_b):
+    """Fuzzy AND using minimum t-norm (Gödel): A AND B = min(A, B)"""
+    return np.minimum(membership_a, membership_b)
+
+def fuzzy_or_max(membership_a, membership_b):
+    """Fuzzy OR using maximum s-norm (Gödel): A OR B = max(A, B)"""
+    return np.maximum(membership_a, membership_b)
+
+# T-norm operations (Intersection)
+def t_norm_algebraic_product(membership_a, membership_b):
+    """Algebraic product t-norm: A ∩ B = A * B"""
+    return membership_a * membership_b
+
+def t_norm_bounded_difference(membership_a, membership_b):
+    """Bounded difference t-norm: A ∩ B = max(0, A + B - 1)"""
+    return np.maximum(0, membership_a + membership_b - 1)
+
+def t_norm_drastic(membership_a, membership_b):
+    """Drastic t-norm: min(A, B) if max(A, B) = 1, else 0"""
+    result = np.where(np.maximum(membership_a, membership_b) == 1,
+                      np.minimum(membership_a, membership_b), 0)
+    return result
+
+# S-norm operations (Union)
+def s_norm_algebraic_sum(membership_a, membership_b):
+    """Algebraic sum s-norm: A ∪ B = A + B - A*B"""
+    return membership_a + membership_b - (membership_a * membership_b)
+
+def s_norm_bounded_sum(membership_a, membership_b):
+    """Bounded sum s-norm: A ∪ B = min(1, A + B)"""
+    return np.minimum(1, membership_a + membership_b)
+
+def s_norm_drastic(membership_a, membership_b):
+    """Drastic s-norm: max(A, B) if min(A, B) = 0, else 1"""
+    result = np.where(np.minimum(membership_a, membership_b) == 0,
+                      np.maximum(membership_a, membership_b), 1)
+    return result
+
+# Fuzzy Implication
+def fuzzy_implication_mamdani(antecedent, consequent):
+    """Mamdani implication: min(A, B)"""
+    return np.minimum(antecedent, consequent)
+
+def fuzzy_implication_larsen(antecedent, consequent):
+    """Larsen implication: A * B"""
+    return antecedent * consequent
+
+# Fuzzy Aggregation
+def fuzzy_union_multiple(*memberships):
+    """Union of multiple fuzzy sets using max"""
+    return np.maximum.reduce(memberships)
+
+def fuzzy_intersection_multiple(*memberships):
+    """Intersection of multiple fuzzy sets using min"""
+    return np.minimum.reduce(memberships)
+
+# Defuzzification methods
+def centroid_defuzzification(membership_values, x_values):
+    """Centroid (center of gravity) defuzzification"""
+    numerator = np.sum(membership_values * x_values)
+    denominator = np.sum(membership_values)
+    if denominator == 0:
+        return 0
+    return numerator / denominator
+
+def max_membership_defuzzification(membership_values, x_values):
+    """Maximum membership (first-of-maxima) defuzzification"""
+    max_idx = np.argmax(membership_values)
+    return x_values[max_idx]
+
+def weighted_average_defuzzification(membership_values, x_values):
+    """Weighted average defuzzification"""
+    total_weight = np.sum(membership_values)
+    if total_weight == 0:
+        return 0
+    return np.sum(membership_values * x_values) / total_weight
